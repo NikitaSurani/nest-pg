@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── ENUMS ───────────────────────────────
+
+enum Status {
+  ENABLED
+  DISABLED
+}
+
+// ─── MODEL ────────────────────────────────
+
+model User {
+  id    String @id @default(uuid())
+  name  String
+  email String @unique
+
+  albums UserAlbum[]
+
+  status    Status   @default(ENABLED)
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model UserAlbum {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+  coverImage  String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  status    Status   @default(ENABLED)
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId])
+}
